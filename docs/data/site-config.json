@@ -1,0 +1,36 @@
+{
+  "siteName": "Khatarbi · منصة المعلم مصطفى عمارة التعليمية",
+  "brandMark": "خ",
+  "tagline": "النَّحْوُ بِبَسَاطَةٍ… وَالخَطُّ بِجَمَالٍ",
+  "description": "منصة تعليمية تفاعلية مرتبطة بموقع khatarbi.pages.dev تضم مرسم الخط العربي (النسخ والرقعة)، السبورة التفاعلية، الألعاب التعليمية، التقييمات والاختبارات، سلسلة الفيديوهات التعليمية، وأداة مِداد للمعلم.",
+  "repository": "https://github.com/khat-arbi/Mustafa-Educational-AI-Projects",
+  "pagesBaseUrl": "https://khat-arbi.github.io/Mustafa-Educational-AI-Projects/",
+  "customDomain": "",
+  "externalWebsiteUrl": "https://khatarbi.pages.dev/",
+  "defaultLang": "ar",
+  "direction": "rtl",
+  "contact": {
+    "githubProfile": "https://github.com/khat-arbi",
+    "youtubeChannel": "https://youtube.com/@mostafaomara",
+    "linktree": "https://linktr.ee/Khatarbi",
+    "facebook": "https://www.facebook.com/khatarbi",
+    "instagram": "https://www.instagram.com/khatarbi",
+    "tiktok": "https://www.tiktok.com/@khatarbi"
+  },
+  "sections": [
+    { "id": "calligraphy", "title": "مرسم الخط العربي (النسخ والرقعة)", "href": "calligraphy/", "enabled": true },
+    { "id": "whiteboard", "title": "السبورة التفاعلية", "href": "whiteboard/", "enabled": true },
+    { "id": "games", "title": "الألعاب التعليمية", "href": "games/", "enabled": true },
+    { "id": "assessments", "title": "الاختبارات والمراجعات", "href": "assessments/", "enabled": true },
+    { "id": "videos", "title": "سلسلة الفيديوهات", "href": "videos/", "enabled": true },
+    { "id": "medad", "title": "مساعد المعلم (مِداد)", "href": "tools/medad/", "enabled": true }
+  ],
+  "externalLinks": {
+    "reviews": "https://khatarbi.pages.dev/murajaat.html",
+    "downloads": "https://khatarbi.pages.dev/downloads.html",
+    "lessons": "https://khatarbi.pages.dev/lessons.html#curricula",
+    "externalGames": "https://khatarbi.pages.dev/lessons.html#games",
+    "calligraphyUnit": "https://khatarbi.pages.dev/lessons.html#calligraphy",
+    "inquiries": "https://khatarbi.pages.dev/istifsarat.html"
+  }
+}

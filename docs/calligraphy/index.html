@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="تطبيق تفاعلي لتحسين الخط العربي في خطي النسخ والرقعة لتدريب الطلاب والطالبات على كتابة الحروف الـ 28 في جميع المواضع (منفصل، أول، وسط، آخر الكلمة) مع قصبة رقمية وتقييم بصري وطباعة أوراق عمل.">
+  <title>مرسم الخط العربي التفاعلي — النسخ والرقعة | Khatarbi</title>
+  <link rel="icon" type="image/svg+xml" href="../favicon.svg">
+  <link rel="stylesheet" href="../assets/theme.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header id="siteHeader"></header>
+
+  <main class="container page-shell">
+    <section class="page-hero">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <span class="badge">الخط العربي · خط النسخ والرقعة</span>
+        <span class="badge badge-gold">تدريب تفاعلي بكل المواضع</span>
+      </div>
+      <h1>مرسم الخط العربي التفاعلي (النسخ والرقعة)</h1>
+      <p>
+        اختر الحرف والموضع (منفصل، أول الكلمة، وسط الكلمة، آخر الكلمة)، ثم تدرّب بالماوس أو اللمس أو القلم الرقمي باستخدام القصبة المائلة، وقارن بين النسخ والرقعة، واطبع ورقة تدريبك بسهولة.
+      </p>
+    </section>
+
+    <div class="studio-layout">
+      <!-- Sidebar: progress + 28 letters -->
+      <aside>
+        <div class="surface progress-card">
+          <div class="progress-row">
+            <span id="progressLabel">تقدّمك في خط النسخ</span>
+            <span id="progressCount">0 / 28</span>
+          </div>
+          <div class="progress-bar" aria-label="نسبة إتمام الحروف">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <p style="margin:8px 0 0;font-size:11px;color:var(--ink-soft);">
+            يُحفظ تقدمك محليًا على جهازك فقط دون إرسال أي بيانات شخصية.
+          </p>
+        </div>
+
+        <div class="surface picker-card">
+          <div class="picker-header">
+            <h2>الحروف العربية (28)</h2>
+            <span class="badge badge-muted" id="sidebarScriptBadge">نسخ</span>
+          </div>
+          <div class="letter-grid" id="letterGrid" role="listbox" aria-label="اختيار الحرف العربي"></div>
+          <p class="legend-note">
+            <span><span class="legend-dot"></span> حروف رافسة (لا تتصل بما بعدها)</span>
+            <span>★ حرف مُتقَن</span>
+          </p>
+        </div>
+      </aside>
+
+      <!-- Main studio -->
+      <section class="studio-main">
+        <!-- Script & Mode selector -->
+        <div class="surface mode-bar">
+          <div class="mode-group">
+            <span style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">نوع الخط:</span>
+            <div class="tabs" role="tablist" aria-label="اختيار نوع الخط">
+              <button type="button" class="tab-btn active" data-script="naskh" role="tab" aria-selected="true">خط النسخ</button>
+              <button type="button" class="tab-btn" data-script="ruqah" role="tab" aria-selected="false">خط الرقعة</button>
+            </div>
+          </div>
+
+          <div class="mode-group">
+            <span style="font-size:12.5px;font-weight:700;color:var(--ink-muted);">نمط التدريب:</span>
+            <div class="tabs" role="tablist" aria-label="اختيار نمط التدريب">
+              <button type="button" class="tab-btn active" data-mode="letter" role="tab" aria-selected="true">الحرف والمواضع</button>
+              <button type="button" class="tab-btn" data-mode="word" role="tab" aria-selected="false">الكلمة المثال</button>
+              <button type="button" class="tab-btn" data-mode="custom" role="tab" aria-selected="false">جملة / اسمك</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Positions Strip -->
+        <div class="positions-strip" id="positionsStrip" aria-label="مواضع الحرف الأربعة"></div>
+
+        <!-- Custom Text Input Bar -->
+        <div class="surface custom-bar" id="customBar" hidden>
+          <div class="field">
+            <label for="customTextInput">اكتب أي كلمة أو جملة أو اسمك للتدرّب على كتابته بخط جميل:</label>
+            <input type="text" id="customTextInput" class="input" maxlength="36" placeholder="مثال: خطك عنوان ذوقك" value="العِلمُ نُورٌ">
+          </div>
+          <button type="button" class="btn btn-primary" id="applyCustomBtn">عرض على اللوح</button>
+          <div class="sentence-chips" id="sentenceChips"></div>
+        </div>
+
+        <!-- Interactive Canvas Panel -->
+        <div class="surface canvas-panel">
+          <div class="canvas-top">
+            <div class="current-info">
+              <h3 id="currentTitle">حرف الألف — منفصل</h3>
+              <span class="badge" id="currentScriptBadge">خط النسخ</span>
+              <span class="badge badge-gold" id="currentRuleBadge">حرف رافس</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="toggleGuideBtn">إخفاء النموذج (اختبار ذاتي)</button>
+              <button type="button" class="btn btn-outline btn-sm" id="markDoneBtn">☆ أتممت التدريب</button>
+            </div>
+          </div>
+
+          <div class="toolbar" role="toolbar" aria-label="أدوات الرسم والخط">
+            <div class="tool-group" aria-label="نوع القلم">
+              <button type="button" class="tool-btn active" data-tool="chisel" title="قصبة خط عربي مائلة">قصبة مائلة</button>
+              <button type="button" class="tool-btn" data-tool="round" title="قلم عادي">قلم عادي</button>
+              <button type="button" class="tool-btn" data-tool="highlighter" title="قلم تحديد شفاف">تحديد</button>
+              <button type="button" class="tool-btn" data-tool="eraser" title="ممحاة">ممحاة</button>
+            </div>
+
+            <span class="tool-divider"></span>
+
+            <div class="tool-group" id="inkSwatches" aria-label="ألوان الحبر">
+              <button type="button" class="swatch active" data-color="#172320" style="background:#172320" title="حبر أسود" aria-label="حبر أسود"></button>
+              <button type="button" class="swatch" data-color="#145c4c" style="background:#145c4c" title="أخضر زمردي" aria-label="أخضر زمردي"></button>
+              <button type="button" class="swatch" data-color="#1b3a6f" style="background:#1b3a6f" title="أزرق حبري" aria-label="أزرق حبري"></button>
+              <button type="button" class="swatch" data-color="#7c1d2b" style="background:#7c1d2b" title="عنابي" aria-label="عنابي"></button>
+              <button type="button" class="swatch" data-color="#7a4e1e" style="background:#7a4e1e" title="بني قديم" aria-label="بني قديم"></button>
+            </div>
+
+            <span class="tool-divider"></span>
+
+            <label class="slider-control">
+              <span>سمك القلم</span>
+              <input type="range" id="sizeRange" min="4" max="28" value="13">
+            </label>
+
+            <label class="slider-control">
+              <span>شفافية النموذج</span>
+              <input type="range" id="opacityRange" min="0.06" max="0.55" step="0.02" value="0.22">
+            </label>
+
+            <span class="tool-divider"></span>
+
+            <label class="slider-control">
+              <span>التسطير</span>
+              <select id="lineStyleSelect" class="select" style="width:auto;padding:4px 8px;font-size:12px;">
+                <option value="calligraphy">أسطر الخط العربي</option>
+                <option value="ruled">مسطّر</option>
+                <option value="dots">نقاط</option>
+                <option value="blank">فارغ</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="canvas-stage" id="canvasStage">
+            <canvas id="guideCanvas" aria-hidden="true"></canvas>
+            <canvas id="drawCanvas" aria-label="لوح الكتابة والتدريب التفاعلي على الخط العربي"></canvas>
+            <div class="canvas-stage-labels" id="lineLabels" aria-hidden="true">
+              <span style="top:20%;">خط الصعود</span>
+              <span style="top:64%;">السطر الأساسي</span>
+              <span style="top:84%;">خط الهبوط</span>
+            </div>
+          </div>
+
+          <div class="canvas-actions">
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-outline btn-sm" id="undoBtn" disabled>↶ تراجع</button>
+              <button type="button" class="btn btn-outline btn-sm" id="redoBtn" disabled>↷ إعادة</button>
+              <button type="button" class="btn btn-outline btn-sm" id="clearBtn">مسح اللوح</button>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary btn-sm" id="evalBtn">✓ قيّم تتبعي</button>
+              <button type="button" class="btn btn-outline btn-sm" id="savePngBtn">حفظ صورة</button>
+              <button type="button" class="btn btn-outline btn-sm" id="printBtn">طباعة ورقة تدريب</button>
+            </div>
+          </div>
+
+          <div id="feedbackBox" class="feedback-box" hidden aria-live="polite">
+            <div class="score-pill" id="scoreValue">0%</div>
+            <div style="flex:1;min-width:200px;">
+              <strong id="feedbackTitle" style="display:block;font-size:14px;"></strong>
+              <span id="feedbackDetail" style="font-size:12.5px;color:var(--ink-muted);"></span>
+            </div>
+            <span class="badge badge-muted">تقييم بصري تقريبي</span>
+          </div>
+        </div>
+
+        <!-- Naskh vs Ruq'ah Side-by-side comparison -->
+        <div class="surface">
+          <div style="padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <h3 style="margin:0;font-size:16px;font-weight:800;">مقارنة سريعة للحرف بين النسخ والرقعة</h3>
+            <span class="badge badge-muted" id="compareLetterLabel">حرف الألف</span>
+          </div>
+          <div class="compare-grid" id="compareGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Series Roadmap loaded from JSON -->
+    <section class="series-section embed-hide">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">سلسلة تحسين الخط العربي</h2>
+          <p class="section-subtitle">خطة تدريبية متدرجة يمكنك تطبيقها مباشرة داخل المرسم أعلاه</p>
+        </div>
+        <a href="../videos/index.html" class="btn btn-outline btn-sm">الانتقال إلى الفيديوهات التعليمية ←</a>
+      </div>
+      <div class="series-grid" id="seriesGrid"></div>
+    </section>
+  </main>
+
+  <!-- Printable worksheet template -->
+  <section id="printSheet" aria-hidden="true"></section>
+
+  <footer id="siteFooter"></footer>
+
+  <script src="../assets/site-shell.js"></script>
+  <script src="letters-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+name: Validate Content and JSON
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate JSON data files
+        run: |
+          python3 - <<'EOF'
+          import json, glob, sys
+          files = sorted(glob.glob("docs/data/*.json"))
+          assert files, "No JSON files found in docs/data/"
+          for path in files:
+              with open(path, encoding="utf-8") as f:
+                  json.load(f)
+              print(f"OK: {path}")
+          EOF
+      - name: Check required pages exist
+        run: |
+          for page in \
+            docs/index.html \
+            docs/calligraphy/index.html \
+            docs/whiteboard/index.html \
+            docs/games/index.html \
+            docs/assessments/index.html \
+            docs/videos/index.html \
+            docs/tools/medad/index.html; do
+            test -f "$page" || (echo "Missing $page" && exit 1)
+            echo "OK: $page"
+          done

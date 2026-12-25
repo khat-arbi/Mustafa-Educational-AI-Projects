@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سلسلة الفيديوهات التعليمية في اللغة العربية وتحسين الخط العربي لجميع المراحل الدراسية (الابتدائية، الإعدادية، الثانوية).">
+  <title>سلسلة الفيديوهات التعليمية | Khatarbi</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+    .video-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .video-media {
+      aspect-ratio: 16 / 9;
+      background: linear-gradient(135deg, #163e34 0%, #246858 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 18px;
+    }
+    .video-media iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .video-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+    .video-body h3 { margin: 0; font-size: 15.5px; line-height: 1.45; }
+    .video-body p { margin: 0; font-size: 13px; color: var(--ink-muted); }
+    .video-actions { margin-top: auto; padding-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <header id="siteHeader"></header>
+  <main class="container page-shell">
+    <section class="page-hero embed-hide">
+      <span class="badge badge-gold" style="margin-bottom:8px;">مكتبة مرئية منظمة</span>
+      <h1>سلسلة الفيديوهات التعليمية لجميع المراحل</h1>
+      <p>دروس مرئية منظمة للمرحلة الابتدائية والإعدادية والثانوية وسلسلة تحسين الخط العربي. يمكنك إضافة روابط فيديوهاتك الحقيقية مباشرةً من ملف <code>docs/data/videos.json</code> دون تعديل الشفرة.</p>
+    </section>
+
+    <div style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div class="tabs" id="videoTabs" role="tablist"></div>
+    </div>
+
+    <div class="video-grid" id="videoGrid"></div>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="../assets/site-shell.js"></script>
+  <script>
+    (function () {
+      PlatformUI.initHeader("videos", "../");
+      PlatformUI.initFooter("../");
+
+      let allData = null;
+      let activeStage = "all";
+
+      function toYouTubeEmbed(url) {
+        if (!url) return "";
+        try {
+          const u = new URL(url);
+          if (u.hostname.includes("youtu.be")) {
+            return `https://www.youtube.com/embed/${u.pathname.replace("/", "")}`;
+          }
+          if (u.hostname.includes("youtube.com")) {
+            const v = u.searchParams.get("v");
+            if (v) return `https://www.youtube.com/embed/${v}`;
+            if (u.pathname.includes("/shorts/")) {
+              const id = u.pathname.split("/shorts/")[1].split("/")[0];
+              if (id) return `https://www.youtube.com/embed/${id}`;
+            }
+            if (u.pathname.includes("/embed/")) return url;
+          }
+        } catch {}
+        return "";
+      }
+
+      function render() {
+        document.querySelectorAll("#videoTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.stage === activeStage));
+        const list = (allData.videos || []).filter((v) => activeStage === "all" || v.stage === activeStage);
+        document.getElementById("videoGrid").innerHTML = list.map((v) => {
+          const embed = toYouTubeEmbed(v.videoUrl);
+          const mediaHtml = embed
+            ? `<iframe src="${embed}" title="${v.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>`
+            : `<div style="font-size:28px;margin-bottom:6px;">▶</div><strong style="font-size:13px;">جاهز لربط رابط الفيديو</strong><small style="opacity:0.8;font-size:11px;margin-top:4px;">أضف الرابط في docs/data/videos.json</small>`;
+          return `
+            <article class="surface video-card">
+              <div class="video-media">${mediaHtml}</div>
+              <div class="video-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                  <span class="badge">${v.grade}</span>
+                  <span style="font-size:11.5px;color:var(--ink-soft);">${v.duration}</span>
+                </div>
+                <h3>${v.title}</h3>
+                <p>${v.description}</p>
+                <div class="video-actions">
+                  ${v.practiceLink ? `<a class="btn btn-primary btn-sm" href="${v.practiceLink}">تطبيق عملي تفاعلي ←</a>` : ""}
+                  ${v.videoUrl ? `<a class="btn btn-outline btn-sm" href="${v.videoUrl}" target="_blank" rel="noopener">مشاهدة خارجيًا ↗</a>` : ""}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      }
+
+      fetch("../data/videos.json")
+        .then((r) => r.json())
+        .then((json) => {
+          allData = json;
+          document.getElementById("videoTabs").innerHTML = allData.stages
+            .map((s) => `<button type="button" class="tab-btn" data-stage="${s.id}">${s.label}</button>`)
+            .join("");
+          document.querySelectorAll("#videoTabs .tab-btn").forEach((b) =>
+            b.addEventListener("click", () => { activeStage = b.dataset.stage; render(); })
+          );
+          render();
+        })
+        .catch(() => {
+          document.getElementById("videoGrid").innerHTML = `<p>تعذّر تحميل قائمة الفيديوهات.</p>`;
+        });
+    })();
+  </script>
+</body>
+</html>
