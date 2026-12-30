@@ -1,0 +1,79 @@
+{
+  "note": "يتضمن هذا الملف الحلقات الحقيقية المنشورة على قناة الأستاذ مصطفى عمارة وموقع khatarbi.pages.dev. لإضافة حلقات جديدة، أضف عنصرًا جديدًا وضع رابط YouTube أو YouTube Shorts في حقل videoUrl.",
+  "channelUrl": "https://youtube.com/@mostafaomara",
+  "stages": [
+    { "id": "all", "label": "جميع المراحل" },
+    { "id": "calligraphy", "label": "سلسلة الخط العربي (رحلة الرقعة والنسخ)" },
+    { "id": "primary", "label": "المرحلة الابتدائية" },
+    { "id": "preparatory", "label": "المرحلة الإعدادية" },
+    { "id": "secondary", "label": "المرحلة الثانوية" }
+  ],
+  "videos": [
+    {
+      "id": "ruqah-ep16",
+      "stage": "calligraphy",
+      "grade": "جميع المراحل",
+      "title": "الحلقة 16: الصاد والضاد في خط الرقعة",
+      "duration": "رحلة الرقعة · Shorts",
+      "description": "شرح تطبيقي لرسم حرفي الصاد والضاد في خط الرقعة واستقرارهما على السطر مع أمثلة واضحة.",
+      "videoUrl": "https://www.youtube.com/shorts/jtJoEJ1ezl4",
+      "practiceLink": "../calligraphy/?script=ruqah&letter=ص",
+      "status": "published"
+    },
+    {
+      "id": "ruqah-ep17",
+      "stage": "calligraphy",
+      "grade": "جميع المراحل",
+      "title": "الحلقة 17: الطاء والظاء في خط الرقعة",
+      "duration": "رحلة الرقعة · Shorts",
+      "description": "قواعد كتابة الطاء والظاء في خط الرقعة وتموضع الألف القائمة والنقطة.",
+      "videoUrl": "https://youtube.com/shorts/vTaQL_uzpwc",
+      "practiceLink": "../calligraphy/?script=ruqah&letter=ط",
+      "status": "published"
+    },
+    {
+      "id": "ruqah-ep18",
+      "stage": "calligraphy",
+      "grade": "جميع المراحل",
+      "title": "الحلقة 18: حرف الميم في خط الرقعة",
+      "duration": "رحلة الرقعة · Shorts",
+      "description": "تفصيل كتابة حرف الميم في مواضعه المختلفة في خط الرقعة مع التطبيق العملي.",
+      "videoUrl": "https://youtube.com/shorts/zOP_FVdNIaI",
+      "practiceLink": "../calligraphy/?script=ruqah&letter=م",
+      "status": "published"
+    },
+    {
+      "id": "pri-01",
+      "stage": "primary",
+      "grade": "المرحلة الابتدائية",
+      "title": "أساسيات القراءة والإملاء: اللام الشمسية والقمرية والتاء المربوطة",
+      "duration": "جاهز لإضافة الرابط",
+      "description": "شرح مبسط مع أمثلة وتدريبات تساعد طلاب المرحلة الابتدائية على التمييز السريع.",
+      "videoUrl": "",
+      "practiceLink": "../assessments/?stage=primary",
+      "status": "ready-for-link"
+    },
+    {
+      "id": "prep-01",
+      "stage": "preparatory",
+      "grade": "المرحلة الإعدادية",
+      "title": "مراجعة النحو والصرف للمرحلة الإعدادية",
+      "duration": "جاهز لإضافة الرابط",
+      "description": "تأسيس ومراجعة عملية للنواسخ والإعراب والمشتقات مع تطبيقات فورية.",
+      "videoUrl": "",
+      "practiceLink": "../assessments/?stage=preparatory",
+      "status": "ready-for-link"
+    },
+    {
+      "id": "sec-01",
+      "stage": "secondary",
+      "grade": "المرحلة الثانوية",
+      "title": "مهارات البلاغة وتحليل النصوص الأدبية",
+      "duration": "جاهز لإضافة الرابط",
+      "description": "خطوات عملية لتحليل الصور البيانية والمحسنات البديعية والأساليب البلاغية.",
+      "videoUrl": "",
+      "practiceLink": "../assessments/?stage=secondary",
+      "status": "ready-for-link"
+    }
+  ]
+}

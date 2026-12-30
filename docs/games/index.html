@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ألعاب تعليمية تفاعلية في اللغة العربية والخط العربي: تمييز مواضع الحروف، تحدي خطي النسخ والرقعة، وترتيب الجمل العربية.">
+  <title>الألعاب التعليمية | Khatarbi</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    .game-panel {
+      padding: 24px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .game-prompt {
+      text-align: center;
+      padding: 22px 16px;
+      border-radius: 16px;
+      background: var(--bg-warm);
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+    .big-word {
+      font-size: clamp(38px, 6vw, 58px);
+      line-height: 1.5;
+      color: #133c32;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .opt-btn {
+      border: 1px solid var(--border-strong);
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+    }
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      transform: translateY(-1px);
+    }
+    .opt-btn.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+    .opt-btn.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .word-bank, .answer-zone {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      min-height: 58px;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .answer-zone {
+      background: #fff;
+      border: 2px dashed var(--border-strong);
+      margin-bottom: 12px;
+    }
+    .word-chip {
+      border: 1px solid var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .game-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .msg-line {
+      margin-top: 14px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+      min-height: 24px;
+    }
+    @media (max-width: 560px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header id="siteHeader"></header>
+  <main class="container page-shell">
+    <section class="page-hero embed-hide">
+      <span class="badge badge-gold" style="margin-bottom:8px;">تعلّم باللعب</span>
+      <h1>الألعاب التعليمية للغة العربية والخط العربي</h1>
+      <p>ثلاث ألعاب سريعة وممتعة تعزّز تمييز مواضع الحروف، التفريق بين خطي النسخ والرقعة، وبناء الجمل العربية الصحيحة.</p>
+    </section>
+
+    <div style="text-align:center;margin-bottom:18px;">
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-game="position">موضع الحرف</button>
+        <button type="button" class="tab-btn" data-game="script">نسخ أم رقعة؟</button>
+        <button type="button" class="tab-btn" data-game="sentence">رتّب الجملة</button>
+      </div>
+    </div>
+
+    <section class="surface game-panel">
+      <div class="game-status">
+        <strong id="gameTitle">لعبة موضع الحرف في الكلمة</strong>
+        <span class="badge" id="scoreBadge">النقاط: 0</span>
+      </div>
+      <div id="gameBody"></div>
+      <div class="msg-line" id="gameMsg" aria-live="polite"></div>
+      <div style="text-align:center;margin-top:12px;">
+        <button type="button" class="btn btn-primary btn-sm" id="nextBtn">السؤال التالي ←</button>
+      </div>
+    </section>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="../assets/site-shell.js"></script>
+  <script>
+    (function () {
+      PlatformUI.initHeader("games", "../");
+      PlatformUI.initFooter("../");
+
+      const posBank = [
+        { word: "مَدرَسَة", letter: "س", answer: "وسط الكلمة" },
+        { word: "قَلَم", letter: "ق", answer: "أول الكلمة" },
+        { word: "كِتاب", letter: "ب", answer: "آخر الكلمة" },
+        { word: "أسَد", letter: "أ", answer: "منفصل" },
+        { word: "شَمْس", letter: "م", answer: "وسط الكلمة" },
+        { word: "حَديقَة", letter: "ح", answer: "أول الكلمة" },
+        { word: "فَرَح", letter: "ح", answer: "آخر الكلمة" },
+        { word: "وَرد", letter: "و", answer: "منفصل" },
+        { word: "عِلْم", letter: "ل", answer: "وسط الكلمة" },
+        { word: "نَجْم", letter: "م", answer: "آخر الكلمة" }
+      ];
+      const posChoices = ["منفصل", "أول الكلمة", "وسط الكلمة", "آخر الكلمة"];
+
+      const scriptWords = ["العلم نور", "خطك عنوان ذوقك", "مدرسة", "سبورة", "المعلم", "جمال الحرف", "قراءة ممتعة", "النجاح"];
+      const sentenceBank = [
+        { words: ["العِلمُ", "نُورٌ", "يُضيءُ", "الطَّريقَ"], answer: "العِلمُ نُورٌ يُضيءُ الطَّريقَ" },
+        { words: ["يَقرأُ", "الطّالِبُ", "قِصَّةً", "مُمْتِعَةً"], answer: "يَقرأُ الطّالِبُ قِصَّةً مُمْتِعَةً" },
+        { words: ["خَطُّ", "النَّسخِ", "وَاضِحٌ", "وَجَميلٌ"], answer: "خَطُّ النَّسخِ وَاضِحٌ وَجَميلٌ" },
+        { words: ["الحِوارُ", "الهَادِئُ", "يَصْنَعُ", "التَّفاهُمَ"], answer: "الحِوارُ الهَادِئُ يَصْنَعُ التَّفاهُمَ" }
+      ];
+
+      let activeGame = "position";
+      let score = 0;
+      let idx = 0;
+      let selectedWords = [];
+      let answered = false;
+
+      const body = document.getElementById("gameBody");
+      const msg = document.getElementById("gameMsg");
+      const title = document.getElementById("gameTitle");
+      const scoreBadge = document.getElementById("scoreBadge");
+
+      function updateScore() { scoreBadge.textContent = `النقاط: ${score}`; }
+
+      function render() {
+        answered = false;
+        msg.textContent = "";
+        msg.style.color = "";
+
+        if (activeGame === "position") {
+          title.textContent = "لعبة موضع الحرف في الكلمة";
+          const item = posBank[idx % posBank.length];
+          body.innerHTML = `
+            <div class="game-prompt">
+              <div style="font-size:13px;color:var(--ink-muted);margin-bottom:6px;">ما موضع حرف <strong style="color:var(--primary);font-size:18px;">(${item.letter})</strong> في الكلمة التالية؟</div>
+              <div class="big-word font-naskh">${item.word}</div>
+            </div>
+            <div class="options-grid">
+              ${posChoices.map((c) => `<button type="button" class="opt-btn" data-ans="${c}">${c}</button>`).join("")}
+            </div>
+          `;
+          body.querySelectorAll(".opt-btn").forEach((btn) =>
+            btn.addEventListener("click", () => {
+              if (answered) return;
+              answered = true;
+              const ok = btn.dataset.ans === item.answer;
+              btn.classList.add(ok ? "correct" : "wrong");
+              if (!ok) body.querySelector(`[data-ans="${item.answer}"]`)?.classList.add("correct");
+              else score += 10;
+              updateScore();
+              msg.textContent = ok ? "أحسنت! إجابة صحيحة 🌟" : `إجابة غير دقيقة — الصواب: ${item.answer}`;
+              msg.style.color = ok ? "var(--success)" : "var(--danger)";
+            })
+          );
+        } else if (activeGame === "script") {
+          title.textContent = "تحدي: هل الكلمة بخط النسخ أم الرقعة؟";
+          const word = scriptWords[idx % scriptWords.length];
+          const isRuqah = (idx + Math.floor(Math.random() * 2)) % 2 === 1;
+          const correct = isRuqah ? "خط الرقعة" : "خط النسخ";
+          body.innerHTML = `
+            <div class="game-prompt">
+              <div style="font-size:13px;color:var(--ink-muted);margin-bottom:6px;">لاحظ شكل الأسنان والنقاط واتصال الحروف:</div>
+              <div class="big-word ${isRuqah ? "font-ruqah" : "font-naskh"}">${word}</div>
+            </div>
+            <div class="options-grid">
+              <button type="button" class="opt-btn" data-ans="خط النسخ">خط النسخ</button>
+              <button type="button" class="opt-btn" data-ans="خط الرقعة">خط الرقعة</button>
+            </div>
+          `;
+          body.querySelectorAll(".opt-btn").forEach((btn) =>
+            btn.addEventListener("click", () => {
+              if (answered) return;
+              answered = true;
+              const ok = btn.dataset.ans === correct;
+              btn.classList.add(ok ? "correct" : "wrong");
+              if (!ok) body.querySelector(`[data-ans="${correct}"]`)?.classList.add("correct");
+              else score += 10;
+              updateScore();
+              msg.textContent = ok
+                ? `ممتاز! هذا هو ${correct} فعلًا.`
+                : `الصواب هو ${correct} — قارن بين النقاط واستقامة الحروف.`;
+              msg.style.color = ok ? "var(--success)" : "var(--danger)";
+            })
+          );
+        } else {
+          title.textContent = "لعبة ترتيب الجملة العربية";
+          const item = sentenceBank[idx % sentenceBank.length];
+          selectedWords = [];
+          const shuffled = [...item.words].sort(() => Math.random() - 0.5);
+
+          function drawSentence() {
+            const remaining = shuffled.filter((w, i) => !selectedWords.some((s) => s.i === i));
+            body.innerHTML = `
+              <div class="game-prompt" style="padding:14px;">
+                <div style="font-size:13px;color:var(--ink-muted);margin-bottom:10px;">اضغط على الكلمات بالترتيب الصحيح لتكوين جملة مفيدة:</div>
+                <div class="answer-zone">${selectedWords.map((s) => `<button type="button" class="word-chip" data-remove="${s.i}">${s.w}</button>`).join("") || '<span style="color:var(--ink-soft);font-size:13px;align-self:center;">ستظهر جملتك هنا...</span>'}</div>
+                <div class="word-bank">${remaining.map((w) => {
+                  const realIdx = shuffled.findIndex((x, i) => x === w && !selectedWords.some((s) => s.i === i));
+                  return `<button type="button" class="opt-btn" style="padding:8px 14px;" data-pick="${realIdx}" data-word="${w}">${w}</button>`;
+                }).join("")}</div>
+              </div>
+              <div style="text-align:center;">
+                <button type="button" class="btn btn-outline btn-sm" id="checkSentBtn">تحقق من الجملة</button>
+              </div>
+            `;
+            body.querySelectorAll("[data-pick]").forEach((b) =>
+              b.addEventListener("click", () => {
+                selectedWords.push({ i: Number(b.dataset.pick), w: b.dataset.word });
+                drawSentence();
+              })
+            );
+            body.querySelectorAll("[data-remove]").forEach((b) =>
+              b.addEventListener("click", () => {
+                selectedWords = selectedWords.filter((s) => s.i !== Number(b.dataset.remove));
+                drawSentence();
+              })
+            );
+            document.getElementById("checkSentBtn").addEventListener("click", () => {
+              const built = selectedWords.map((s) => s.w).join(" ");
+              if (!built) return;
+              const ok = built === item.answer;
+              if (ok && !answered) { score += 15; answered = true; updateScore(); }
+              msg.textContent = ok ? "رائع! جملة صحيحة ومرتبة 🌟" : "جرّب إعادة الترتيب للحصول على المعنى الأدق.";
+              msg.style.color = ok ? "var(--success)" : "var(--danger)";
+            });
+          }
+          drawSentence();
+        }
+      }
+
+      document.querySelectorAll("[data-game]").forEach((tab) =>
+        tab.addEventListener("click", () => {
+          activeGame = tab.dataset.game;
+          idx = 0;
+          document.querySelectorAll("[data-game]").forEach((t) => t.classList.toggle("active", t === tab));
+          render();
+        })
+      );
+      document.getElementById("nextBtn").addEventListener("click", () => { idx++; render(); });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

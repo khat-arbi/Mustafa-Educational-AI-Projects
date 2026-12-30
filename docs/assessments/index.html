@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="بنك التقييمات والاختبارات القصيرة والمراجعات في اللغة العربية والخط العربي للمراحل الابتدائية والإعدادية والثانوية مع تصحيح فوري وشرح الإجابات.">
+  <title>التقييمات والاختبارات والمراجعات | Khatarbi</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .quiz-card, .review-card { padding: 20px; }
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+    .quiz-item h4 { margin: 0 0 10px; font-size: 14.5px; }
+    .q-opts { display: grid; gap: 7px; }
+    .q-opt {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      cursor: pointer;
+      font-size: 13.5px;
+    }
+    .q-opt:hover { background: var(--bg-soft); }
+    .q-opt.correct { background: var(--success-soft); border-color: var(--success); }
+    .q-opt.wrong { background: var(--danger-soft); border-color: var(--danger); }
+    .explain {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      background: var(--bg-warm);
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #ece3cf;
+    }
+    .review-box {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      background: var(--bg-warm);
+      margin-bottom: 12px;
+    }
+    .review-box h4 { margin: 0 0 8px; color: var(--primary); font-size: 14.5px; }
+    .review-box ul { margin: 0; padding-inline-start: 18px; font-size: 13px; color: var(--ink-muted); line-height: 1.85; }
+    @media (max-width: 900px) { .layout-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header id="siteHeader"></header>
+  <main class="container page-shell">
+    <section class="page-hero embed-hide">
+      <span class="badge" style="margin-bottom:8px;">التقويم من أجل التعلّم</span>
+      <h1>التقييمات والاختبارات والمراجعات</h1>
+      <p>اختبارات قصيرة بتصحيح فوري وتغذية راجعة تربوية مع ملخصات مراجعة مركّزة لجميع المراحل، وقواعد خطي النسخ والرقعة.</p>
+    </section>
+
+    <div style="margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+      <div class="tabs" id="stageTabs" role="tablist"></div>
+      <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">طباعة المراجعة / الاختبار</button>
+    </div>
+
+    <div class="layout-grid">
+      <section class="surface quiz-card" id="quizPanel"></section>
+      <aside class="surface review-card">
+        <h2 style="margin:0 0 12px;font-size:17px;">بطاقات المراجعة السريعة</h2>
+        <div id="reviewPanel"></div>
+      </aside>
+    </div>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="../assets/site-shell.js"></script>
+  <script>
+    (function () {
+      PlatformUI.initHeader("assessments", "../");
+      PlatformUI.initFooter("../");
+
+      const params = new URLSearchParams(window.location.search);
+      let activeStage = params.get("stage") || "primary";
+      let data = null;
+
+      function renderQuiz(quiz) {
+        const panel = document.getElementById("quizPanel");
+        if (!quiz) {
+          panel.innerHTML = `<p style="color:var(--ink-muted);">لا توجد اختبارات مضافة لهذه المرحلة بعد.</p>`;
+          return;
+        }
+        panel.innerHTML = `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+            <div>
+              <h2 style="margin:0;font-size:18px;">${quiz.title}</h2>
+              <p style="margin:2px 0 0;font-size:13px;color:var(--ink-muted);">${quiz.description}</p>
+            </div>
+            <span class="badge badge-muted" id="quizResultBadge">${quiz.questions.length} أسئلة</span>
+          </div>
+          <form id="quizForm">
+            ${quiz.questions.map((item, qi) => `
+              <div class="quiz-item" data-qi="${qi}">
+                <h4>${qi + 1}. ${item.q}</h4>
+                <div class="q-opts">
+                  ${item.options.map((opt, oi) => `
+                    <label class="q-opt">
+                      <input type="radio" name="q${qi}" value="${oi}">
+                      <span>${opt}</span>
+                    </label>
+                  `).join("")}
+                </div>
+                <div class="explain" hidden>${item.explanation}</div>
+              </div>
+            `).join("")}
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+              <button type="submit" class="btn btn-primary">تصحيح الاختبار</button>
+              <button type="button" class="btn btn-outline" id="resetQuizBtn">إعادة المحاولة</button>
+            </div>
+          </form>
+        `;
+
+        document.getElementById("quizForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          let correctCount = 0;
+          quiz.questions.forEach((item, qi) => {
+            const box = panel.querySelector(`[data-qi="${qi}"]`);
+            const chosen = box.querySelector(`input[name="q${qi}"]:checked`);
+            box.querySelectorAll(".q-opt").forEach((lbl, oi) => {
+              lbl.classList.remove("correct", "wrong");
+              if (oi === item.answer) lbl.classList.add("correct");
+              else if (chosen && Number(chosen.value) === oi) lbl.classList.add("wrong");
+            });
+            if (chosen && Number(chosen.value) === item.answer) correctCount++;
+            box.querySelector(".explain").hidden = false;
+          });
+          const pct = Math.round((correctCount / quiz.questions.length) * 100);
+          document.getElementById("quizResultBadge").textContent = `النتيجة: ${correctCount} / ${quiz.questions.length} (${pct}%)`;
+          document.getElementById("quizResultBadge").className = pct >= 70 ? "badge" : "badge badge-gold";
+          PlatformUI.toast(`نتيجتك: ${correctCount} من ${quiz.questions.length} (${pct}%)`);
+        });
+
+        document.getElementById("resetQuizBtn").addEventListener("click", () => renderQuiz(quiz));
+      }
+
+      function renderStage() {
+        document.querySelectorAll("#stageTabs .tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.stage === activeStage));
+        const quiz = (data.quizzes || []).find((q) => q.stage === activeStage);
+        renderQuiz(quiz);
+        const reviews = (data.reviews || []).filter((r) => r.stage === activeStage);
+        document.getElementById("reviewPanel").innerHTML = reviews.length
+          ? reviews.map((r) => `<div class="review-box"><h4>${r.title}</h4><ul>${r.points.map((p) => `<li>${p}</li>`).join("")}</ul></div>`).join("")
+          : `<p style="font-size:13px;color:var(--ink-muted);">أضف ملخصات مراجعة إضافية من ملف <code>docs/data/quizzes.json</code>.</p>`;
+      }
+
+      fetch("../data/quizzes.json")
+        .then((r) => r.json())
+        .then((json) => {
+          data = json;
+          if (!data.stages.some((s) => s.id === activeStage)) activeStage = data.stages[0].id;
+          document.getElementById("stageTabs").innerHTML = data.stages
+            .map((s) => `<button type="button" class="tab-btn" data-stage="${s.id}">${s.label}</button>`)
+            .join("");
+          document.querySelectorAll("#stageTabs .tab-btn").forEach((b) =>
+            b.addEventListener("click", () => { activeStage = b.dataset.stage; renderStage(); })
+          );
+          renderStage();
+        })
+        .catch(() => {
+          document.getElementById("quizPanel").innerHTML = `<p>تعذّر تحميل بنك الأسئلة. تأكد من فتح الصفحة عبر خادم ويب أو GitHub Pages.</p>`;
+        });
+    })();
+  </script>
+</body>
+</html>

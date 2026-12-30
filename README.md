@@ -4,6 +4,20 @@
 
 An open collection of educational projects and resources using AI and digital technologies, with a focus on Arabic language teaching, Arabic calligraphy, and educational research.
 
+## البوابة التفاعلية والربط بالموقع
+
+المستودع مرتبط بالموقع الرئيسي: **[khatarbi.pages.dev](https://khatarbi.pages.dev/)**، وتُبنى الأدوات التفاعلية عبر GitHub Pages:
+
+| القسم | الوصف | الرابط |
+|---|---|---|
+| **مرسم الخط العربي (النسخ والرقعة)** | تدريب تفاعلي على الحروف الـ 28 بكل المواضع مع قصبة مائلة وتقييم بصري وطباعة أوراق عمل | [`docs/calligraphy/`](docs/calligraphy/index.html) |
+| **السبورة التفاعلية** | سبورة صفية تدعم أسطر الخط العربي والأشكال والنصوص ومؤشر الليزر | [`docs/whiteboard/`](docs/whiteboard/index.html) |
+| **الألعاب التعليمية** | موضع الحرف، تحدي النسخ والرقعة، وترتيب الجملة | [`docs/games/`](docs/games/index.html) |
+| **التقييمات والاختبارات والمراجعات** | اختبارات فورية التصحيح وبطاقات مراجعة لجميع المراحل | [`docs/assessments/`](docs/assessments/index.html) |
+| **سلسلة الفيديوهات التعليمية** | فهرس قابل للتحديث عبر `docs/data/videos.json` | [`docs/videos/`](docs/videos/index.html) |
+| **مِداد (مساعد المعلم)** | تخطيط الدروس والأنشطة وأسئلة التقويم | [`docs/tools/medad/`](docs/tools/medad/index.html) |
+| **دليل الربط بالموقع** | أكواد التضمين (`?embed=1`) وروابط بيانات JSON | [`docs/INTEGRATION.md`](docs/INTEGRATION.md) |
+
 ## مجالات المستودع | Repository areas
 
 | المجلد | المحتوى |
@@ -15,7 +29,7 @@ An open collection of educational projects and resources using AI and digital te
 | [`teaching-resources/`](teaching-resources/README.md) | استراتيجيات التدريس والتقويم والموارد التعليمية |
 | [`projects/`](projects/README.md) | مشروعات وتطبيقات تعليمية مكتملة أو قيد التطوير |
 | [`templates/`](templates/README.md) | قوالب وأدوات قابلة لإعادة الاستخدام |
-| [`docs/`](docs/README.md) | أدلة الاستخدام والتوثيق |
+| [`docs/`](docs/README.md) | البوابة التفاعلية وملفات البيانات وأدلة الربط |
 
 ## أهداف المستودع
 

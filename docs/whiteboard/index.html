@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="سبورة تفاعلية مجانية للفصل الدراسي تدعم الكتابة باللمس والقلم، أسطر الخط العربي، الأشكال، النصوص، ومؤشر الليزر وحفظ الصورة.">
+  <title>السبورة التفاعلية | Khatarbi</title>
+  <link rel="stylesheet" href="../assets/theme.css">
+  <style>
+    .wb-shell {
+      padding: 14px;
+    }
+    .wb-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+    .wb-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .wb-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border-strong);
+    }
+    .wb-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wb-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .wb-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .wb-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .wb-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.2);
+      cursor: pointer;
+    }
+    .wb-swatch.active { box-shadow: 0 0 0 2px var(--primary); transform: scale(1.1); }
+    .wb-stage {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      border-radius: 16px;
+      border: 2px solid var(--border-strong);
+      overflow: hidden;
+      touch-action: none;
+      background: #fff;
+    }
+    .wb-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    #wbDraw { cursor: crosshair; }
+    #wbPreview { pointer-events: none; }
+    .wb-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+    @media (max-width: 680px) {
+      .wb-stage { height: 390px; }
+      .wb-divider { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header id="siteHeader"></header>
+  <main class="container page-shell">
+    <section class="page-hero embed-hide">
+      <span class="badge" style="margin-bottom:8px;">أداة صفية تفاعلية</span>
+      <h1>السبورة التفاعلية</h1>
+      <p>اشرح قواعد اللغة العربية وارسم الحروف وأضف النصوص والأشكال مباشرة بالماوس أو شاشة اللمس، مع خلفيات أسطر الخط العربي وإمكانية الحفظ كصورة.</p>
+    </section>
+
+    <section class="surface wb-shell" id="wbContainer">
+      <div class="wb-toolbar" role="toolbar" aria-label="أدوات السبورة">
+        <div class="wb-group">
+          <button type="button" class="wb-btn active" data-tool="pen">قلم</button>
+          <button type="button" class="wb-btn" data-tool="highlighter">تحديد</button>
+          <button type="button" class="wb-btn" data-tool="line">خط</button>
+          <button type="button" class="wb-btn" data-tool="rect">مستطيل</button>
+          <button type="button" class="wb-btn" data-tool="circle">دائرة</button>
+          <button type="button" class="wb-btn" data-tool="text">نص عربي</button>
+          <button type="button" class="wb-btn" data-tool="laser">ليزر</button>
+          <button type="button" class="wb-btn" data-tool="eraser">ممحاة</button>
+        </div>
+        <span class="wb-divider"></span>
+        <div class="wb-group">
+          <button type="button" class="wb-swatch active" data-color="#1b2824" style="background:#1b2824" aria-label="أسود"></button>
+          <button type="button" class="wb-swatch" data-color="#145c4c" style="background:#145c4c" aria-label="أخضر"></button>
+          <button type="button" class="wb-swatch" data-color="#1b4f9c" style="background:#1b4f9c" aria-label="أزرق"></button>
+          <button type="button" class="wb-swatch" data-color="#c0392b" style="background:#c0392b" aria-label="أحمر"></button>
+          <button type="button" class="wb-swatch" data-color="#d4881c" style="background:#d4881c" aria-label="ذهبي"></button>
+          <button type="button" class="wb-swatch" data-color="#f8f6f1" style="background:#f8f6f1" aria-label="أبيض"></button>
+        </div>
+        <span class="wb-divider"></span>
+        <label style="font-size:12px;font-weight:700;color:var(--ink-muted);display:flex;align-items:center;gap:6px;">
+          السمك
+          <input type="range" id="wbSize" min="2" max="24" value="5" style="width:74px;accent-color:var(--primary);">
+        </label>
+        <label style="font-size:12px;font-weight:700;color:var(--ink-muted);display:flex;align-items:center;gap:6px;">
+          الخلفية
+          <select id="wbBg" class="select" style="width:auto;padding:4px 8px;font-size:12px;">
+            <option value="white">بيضاء</option>
+            <option value="calligraphy">أسطر الخط العربي</option>
+            <option value="lined">مسطّرة</option>
+            <option value="grid">شبكة</option>
+            <option value="chalk">سبورة خضراء</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="wb-stage" id="wbStage">
+        <canvas id="wbBgCanvas"></canvas>
+        <canvas id="wbDraw"></canvas>
+        <canvas id="wbPreview"></canvas>
+      </div>
+
+      <div class="wb-footer">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="wbUndo" disabled>↶ تراجع</button>
+          <button type="button" class="btn btn-outline btn-sm" id="wbRedo" disabled>↷ إعادة</button>
+          <button type="button" class="btn btn-outline btn-sm" id="wbClear">مسح الكل</button>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline btn-sm" id="wbFullscreen">ملء الشاشة</button>
+          <button type="button" class="btn btn-primary btn-sm" id="wbSave">حفظ السبورة PNG</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer id="siteFooter"></footer>
+
+  <script src="../assets/site-shell.js"></script>
+  <script>
+    (function () {
+      PlatformUI.initHeader("whiteboard", "../");
+      PlatformUI.initFooter("../");
+
+      const stage = document.getElementById("wbStage");
+      const bgC = document.getElementById("wbBgCanvas");
+      const drawC = document.getElementById("wbDraw");
+      const prevC = document.getElementById("wbPreview");
+      const bgCtx = bgC.getContext("2d");
+      const ctx = drawC.getContext("2d");
+      const pCtx = prevC.getContext("2d");
+
+      let w = 800, h = 520, dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let tool = "pen", color = "#1b2824", size = 5, bgType = "white";
+      let drawing = false, start = null, last = null;
+      const hist = { list: [], idx: -1 };
+
+      function drawBg() {
+        bgCtx.clearRect(0, 0, w, h);
+        if (bgType === "chalk") {
+          bgCtx.fillStyle = "#194338";
+          bgCtx.fillRect(0, 0, w, h);
+        } else {
+          bgCtx.fillStyle = bgType === "calligraphy" ? "#fffdf7" : "#ffffff";
+          bgCtx.fillRect(0, 0, w, h);
+        }
+        if (bgType === "lined") {
+          bgCtx.strokeStyle = "#dce6e0";
+          bgCtx.lineWidth = 1;
+          for (let y = 40; y < h; y += 38) {
+            bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke();
+          }
+        } else if (bgType === "grid") {
+          bgCtx.strokeStyle = "#e5ece8";
+          bgCtx.lineWidth = 1;
+          for (let x = 32; x < w; x += 32) {
+            bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, h); bgCtx.stroke();
+          }
+          for (let y = 32; y < h; y += 32) {
+            bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(w, y); bgCtx.stroke();
+          }
+        } else if (bgType === "calligraphy") {
+          for (let base = 100; base < h; base += 120) {
+            bgCtx.save();
+            bgCtx.setLineDash([6, 6]);
+            bgCtx.strokeStyle = "rgba(20,92,76,0.22)";
+            bgCtx.beginPath(); bgCtx.moveTo(0, base - 46); bgCtx.lineTo(w, base - 46); bgCtx.stroke();
+            bgCtx.beginPath(); bgCtx.moveTo(0, base + 26); bgCtx.lineTo(w, base + 26); bgCtx.stroke();
+            bgCtx.setLineDash([]);
+            bgCtx.strokeStyle = "rgba(179,128,42,0.55)";
+            bgCtx.lineWidth = 1.6;
+            bgCtx.beginPath(); bgCtx.moveTo(0, base); bgCtx.lineTo(w, base); bgCtx.stroke();
+            bgCtx.restore();
+          }
+        }
+      }
+
+      function saveHist() {
+        const snap = drawC.toDataURL();
+        if (hist.idx < hist.list.length - 1) hist.list = hist.list.slice(0, hist.idx + 1);
+        hist.list.push(snap);
+        if (hist.list.length > 30) hist.list.shift(); else hist.idx++;
+        document.getElementById("wbUndo").disabled = hist.idx <= 0;
+        document.getElementById("wbRedo").disabled = hist.idx >= hist.list.length - 1;
+      }
+
+      function restore(idx) {
+        if (idx < 0 || idx >= hist.list.length) return;
+        hist.idx = idx;
+        const img = new Image();
+        img.onload = () => { ctx.clearRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h); };
+        img.src = hist.list[idx];
+        document.getElementById("wbUndo").disabled = hist.idx <= 0;
+        document.getElementById("wbRedo").disabled = hist.idx >= hist.list.length - 1;
+      }
+
+      function resize(keep = true) {
+        const snap = keep && hist.idx > 0 ? drawC.toDataURL() : null;
+        const r = stage.getBoundingClientRect();
+        w = Math.max(300, Math.round(r.width));
+        h = Math.max(260, Math.round(r.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [bgC, drawC, prevC].forEach((c) => {
+          c.width = Math.round(w * dpr);
+          c.height = Math.round(h * dpr);
+          c.style.width = w + "px";
+          c.style.height = h + "px";
+        });
+        bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        pCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawBg();
+        if (snap) {
+          const img = new Image();
+          img.onload = () => ctx.drawImage(img, 0, 0, w, h);
+          img.src = snap;
+        } else {
+          hist.list = [drawC.toDataURL()];
+          hist.idx = 0;
+        }
+      }
+
+      function pos(e) {
+        const r = drawC.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      }
+
+      drawC.addEventListener("pointerdown", (e) => {
+        const pt = pos(e);
+        if (tool === "text") {
+          const txt = prompt("اكتب النص العربي المراد إضافته إلى السبورة:");
+          if (txt && txt.trim()) {
+            ctx.save();
+            ctx.font = `700 ${Math.max(20, size * 4)}px "Amiri", "Cairo", serif`;
+            ctx.fillStyle = color;
+            ctx.direction = "rtl";
+            ctx.textAlign = "center";
+            ctx.fillText(txt.trim(), pt.x, pt.y);
+            ctx.restore();
+            saveHist();
+          }
+          return;
+        }
+        drawC.setPointerCapture(e.pointerId);
+        drawing = true;
+        start = pt;
+        last = pt;
+      });
+
+      drawC.addEventListener("pointermove", (e) => {
+        const pt = pos(e);
+        if (tool === "laser") {
+          pCtx.clearRect(0, 0, w, h);
+          pCtx.beginPath();
+          pCtx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+          pCtx.fillStyle = "rgba(220, 38, 38, 0.85)";
+          pCtx.fill();
+          pCtx.beginPath();
+          pCtx.arc(pt.x, pt.y, 16, 0, Math.PI * 2);
+          pCtx.fillStyle = "rgba(220, 38, 38, 0.22)";
+          pCtx.fill();
+          return;
+        }
+        if (!drawing) return;
+        e.preventDefault();
+        if (tool === "pen" || tool === "eraser" || tool === "highlighter") {
+          ctx.save();
+          if (tool === "eraser") {
+            ctx.globalCompositeOperation = "destination-out";
+            ctx.lineWidth = size * 3;
+          } else if (tool === "highlighter") {
+            ctx.globalAlpha = 0.25;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size * 2.8;
+          } else {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = size;
+          }
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          ctx.beginPath();
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(pt.x, pt.y);
+          ctx.stroke();
+          ctx.restore();
+          last = pt;
+        } else {
+          pCtx.clearRect(0, 0, w, h);
+          pCtx.save();
+          pCtx.strokeStyle = color;
+          pCtx.lineWidth = size;
+          pCtx.beginPath();
+          if (tool === "line") {
+            pCtx.moveTo(start.x, start.y);
+            pCtx.lineTo(pt.x, pt.y);
+          } else if (tool === "rect") {
+            pCtx.rect(start.x, start.y, pt.x - start.x, pt.y - start.y);
+          } else if (tool === "circle") {
+            const r = Math.hypot(pt.x - start.x, pt.y - start.y);
+            pCtx.arc(start.x, start.y, r, 0, Math.PI * 2);
+          }
+          pCtx.stroke();
+          pCtx.restore();
+        }
+      });
+
+      function endStroke(e) {
+        if (!drawing) return;
+        drawing = false;
+        const pt = pos(e);
+        if (tool === "line" || tool === "rect" || tool === "circle") {
+          pCtx.clearRect(0, 0, w, h);
+          ctx.save();
+          ctx.strokeStyle = color;
+          ctx.lineWidth = size;
+          ctx.beginPath();
+          if (tool === "line") { ctx.moveTo(start.x, start.y); ctx.lineTo(pt.x, pt.y); }
+          else if (tool === "rect") { ctx.rect(start.x, start.y, pt.x - start.x, pt.y - start.y); }
+          else { ctx.arc(start.x, start.y, Math.hypot(pt.x - start.x, pt.y - start.y), 0, Math.PI * 2); }
+          ctx.stroke();
+          ctx.restore();
+        }
+        saveHist();
+      }
+      drawC.addEventListener("pointerup", endStroke);
+      drawC.addEventListener("pointercancel", endStroke);
+      drawC.addEventListener("pointerleave", () => { if (tool === "laser") pCtx.clearRect(0, 0, w, h); });
+
+      document.querySelectorAll("[data-tool]").forEach((b) =>
+        b.addEventListener("click", () => {
+          tool = b.dataset.tool;
+          pCtx.clearRect(0, 0, w, h);
+          document.querySelectorAll("[data-tool]").forEach((x) => x.classList.toggle("active", x === b));
+        })
+      );
+      document.querySelectorAll(".wb-swatch").forEach((s) =>
+        s.addEventListener("click", () => {
+          color = s.dataset.color;
+          document.querySelectorAll(".wb-swatch").forEach((x) => x.classList.toggle("active", x === s));
+        })
+      );
+      document.getElementById("wbSize").addEventListener("input", (e) => (size = Number(e.target.value)));
+      document.getElementById("wbBg").addEventListener("change", (e) => { bgType = e.target.value; drawBg(); });
+      document.getElementById("wbUndo").addEventListener("click", () => restore(hist.idx - 1));
+      document.getElementById("wbRedo").addEventListener("click", () => restore(hist.idx + 1));
+      document.getElementById("wbClear").addEventListener("click", () => { ctx.clearRect(0, 0, w, h); saveHist(); });
+      document.getElementById("wbSave").addEventListener("click", () => {
+        const out = document.createElement("canvas");
+        out.width = bgC.width; out.height = bgC.height;
+        const oc = out.getContext("2d");
+        oc.drawImage(bgC, 0, 0); oc.drawImage(drawC, 0, 0);
+        const a = document.createElement("a");
+        a.download = "whiteboard-khatarbi.png";
+        a.href = out.toDataURL("image/png");
+        a.click();
+        PlatformUI.toast("تم حفظ السبورة كصورة!");
+      });
+      document.getElementById("wbFullscreen").addEventListener("click", () => {
+        const box = document.getElementById("wbContainer");
+        if (!document.fullscreenElement) box.requestFullscreen?.();
+        else document.exitFullscreen?.();
+      });
+
+      resize(false);
+      window.addEventListener("resize", () => resize(true));
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+{
+  "updatedAt": "2026-12-25",
+  "resources": [
+    {
+      "id": "calligraphy-studio",
+      "title": "مرسم الخط العربي التفاعلي (نسخ ورقعة)",
+      "category": "الخط العربي",
+      "stage": "جميع المراحل",
+      "type": "أداة تفاعلية",
+      "href": "calligraphy/",
+      "embedUrl": "calligraphy/?embed=1",
+      "description": "تدريب عملي تفاعلي على كتابة الحروف العربية الـ 28 في مواضعها الأربعة (منفصل، أول، وسط، آخر) بخطي النسخ والرقعة مع قصبة رقمية مائلة وتقييم بصري تقريبي وطباعة أوراق عمل."
+    },
+    {
+      "id": "interactive-whiteboard",
+      "title": "السبورة التفاعلية للفصل",
+      "category": "أدوات تفاعلية",
+      "stage": "جميع المراحل",
+      "type": "أداة تفاعلية",
+      "href": "whiteboard/",
+      "embedUrl": "whiteboard/?embed=1",
+      "description": "سبورة رقمية تدعم الكتابة باللمس والقلم، أسطر الخط العربي، التحديد، الأشكال، النصوص العربية، مؤشر الليزر، التراجع والحفظ كصورة."
+    },
+    {
+      "id": "arabic-games",
+      "title": "ألعاب اللغة العربية والخط",
+      "category": "ألعاب تعليمية",
+      "stage": "الابتدائي والإعدادي",
+      "type": "ألعاب تفاعلية",
+      "href": "games/",
+      "embedUrl": "games/?embed=1",
+      "description": "مجموعة ألعاب تعليمية ممتعة تشمل: تمييز أشكال الحروف ومواضعها، ترتيب الجمل، وتحدي النسخ والرقعة، والإملاء السريع."
+    },
+    {
+      "id": "assessments-hub",
+      "title": "التقييمات والاختبارات والمراجعات",
+      "category": "تقييمات واختبارات",
+      "stage": "الابتدائي والإعدادي والثانوي",
+      "type": "اختبارات فورية",
+      "href": "assessments/",
+      "embedUrl": "assessments/?embed=1",
+      "description": "بنك اختبارات قصيرة بتصحيح فوري وشرح للإجابات وبطاقات مراجعة مركزة في النحو والإملاء والبلاغة والفهم القرائي."
+    },
+    {
+      "id": "video-series",
+      "title": "سلسلة الفيديوهات التعليمية",
+      "category": "فيديوهات",
+      "stage": "جميع المراحل",
+      "type": "مكتبة مرئية",
+      "href": "videos/",
+      "embedUrl": "videos/?embed=1",
+      "description": "فهرس منظم لسلسلة فيديوهات اللغة العربية وتحسين الخط العربي لجميع المراحل، قابل للتحديث المباشر من ملف JSON واحد."
+    },
+    {
+      "id": "medad-teacher-assistant",
+      "title": "مِداد — مساعد المعلم لتخطيط الدروس",
+      "category": "أدوات المعلم",
+      "stage": "جميع المراحل",
+      "type": "أداة تخطيط",
+      "href": "tools/medad/",
+      "embedUrl": "tools/medad/?embed=1",
+      "description": "إنشاء تصورات خطط الدروس الموزعة زمنيًا والأنشطة المتمايزة وأسئلة التقويم القابلة للتحرير والطباعة."
+    },
+    {
+      "id": "teacher-prompts-toolkit",
+      "title": "حقيبة موجّهات المعلم التربوية",
+      "category": "ملفات وأدلة",
+      "stage": "للمعلمين",
+      "type": "ملف مرجعي",
+      "href": "https://github.com/khat-arbi/Mustafa-Educational-AI-Projects/tree/main/ai-in-education/teacher-assistant",
+      "embedUrl": "",
+      "description": "مجموعة قوالب وموجّهات جاهزة لإعداد الدروس والأنشطة وسلالم التقدير مع إرشادات الاستخدام المسؤول للذكاء الاصطناعي."
+    },
+    {
+      "id": "arabic-reading-example",
+      "title": "نموذج درس قراءة عربية تطبيقي",
+      "category": "ملفات وأدلة",
+      "stage": "المرحلة الابتدائية",
+      "type": "ملف درس",
+      "href": "https://github.com/khat-arbi/Mustafa-Educational-AI-Projects/blob/main/ai-in-education/teacher-assistant/examples/arabic-reading-lesson.md",
+      "embedUrl": "",
+      "description": "مثال عملي متكامل لدرس قراءة في اللغة العربية يوضح النواتج والأنشطة والتقويم."
+    }
+  ]
+}
