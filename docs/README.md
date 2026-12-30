@@ -1,17 +1,13 @@
-# الأدلة والتوثيق
+# البوابة التفاعلية والتوثيق (`docs/`)
 
-يضم هذا المجلد أدلة الاستخدام، وشروحات الإعداد، والأسئلة الشائعة، وقرارات التصميم الخاصة بالمشروعات.
+يضم هذا المجلد ملفات المنصة المنشورة عبر GitHub Pages والمرتبطة بالموقع الرئيسي [khatarbi.pages.dev](https://khatarbi.pages.dev/):
 
-اكتب التعليمات خطوة بخطوة، واذكر المتطلبات والإصدارات ذات الصلة، وحدّث الروابط عند تغيرها.
-
-## نشر تطبيق «مِداد» عبر GitHub Pages
-
-يستضيف هذا المجلد ملفات الواجهة الثابتة لتطبيق [«مِداد | مساعد المعلم التربوي»](../ai-in-education/teacher-assistant/web-app/README.md) (`index.html`، `styles.css`، `app.js`) مع ملف `.nojekyll` لتعطيل معالجة Jekyll.
-
-### خطوات تفعيل النشر على GitHub
-1. افتح المستودع على GitHub ثم انتقل إلى **Settings** ← **Pages**.
-2. تحت **Build and deployment** اختر **Deploy from a branch**.
-3. اختر الفرع **`main`** والمجلد **`/docs`** ثم اضغط **Save**.
-4. بعد اكتمال البناء، سيظهر التطبيق على الرابط: `https://khat-arbi.github.io/Mustafa-Educational-AI-Projects/`.
-
-> عند تعديل ملفات التطبيق في `ai-in-education/teacher-assistant/web-app/`، انسخ الملفات المحدّثة (`index.html`، `styles.css`، `app.js`) إلى مجلد `docs/` للحفاظ على تطابق النسخة المنشورة.
+- `index.html`: الصفحة الرئيسية للبوابة.
+- `calligraphy/`: مرسم الخط العربي التفاعلي (النسخ والرقعة) بكل المواضع.
+- `whiteboard/`: السبورة التفاعلية للفصل.
+- `games/`: الألعاب التعليمية للغة العربية والخط.
+- `assessments/`: التقييمات والاختبارات القصيرة والمراجعات.
+- `videos/`: مكتبة سلسلة الفيديوهات التعليمية لجميع المراحل.
+- `tools/medad/`: مساعد المعلم (مِداد) لتخطيط الدروس.
+- `data/`: ملفات البيانات المركزية بصيغة JSON (`site-config.json`, `resources.json`, `calligraphy-series.json`, `videos.json`, `quizzes.json`).
+- `INTEGRATION.md`: دليل الربط الكامل وأكواد التضمين لموقع `khatarbi.pages.dev`.
